@@ -62,6 +62,7 @@ jobs:
           TEST_DOOR: ${{ inputs.door }}
           TEST_AT: ${{ inputs.at }}
           TEST_TEXT: ${{ inputs.text }}
+          EMAILJS_PRIVATE_KEY: ${{ secrets.EMAILJS_PRIVATE_KEY }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           KRAZY_EMAIL_TO: ${{ secrets.KRAZY_EMAIL_TO }}

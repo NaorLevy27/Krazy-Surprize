@@ -15,8 +15,10 @@
 // gift), at TEST_AT (HH:MM Israel time, today; empty = now), with TEST_TEXT or that night's
 // approved text or a sample. DRY_RUN=1 writes the mail to mail-preview.html instead of sending.
 //
-// Env: GMAIL_USER, GMAIL_APP_PASSWORD, KRAZY_EMAIL_TO, KRAZY_EMAIL_TEST_TO, GITHUB_TOKEN,
-// GITHUB_REPOSITORY.
+// Sends through EmailJS when ops/emailjs.json is filled in (no secrets needed; optional
+// EMAILJS_PRIVATE_KEY), otherwise through Gmail SMTP with an app password.
+// Env: EMAILJS_PRIVATE_KEY, or GMAIL_USER, GMAIL_APP_PASSWORD, KRAZY_EMAIL_TO,
+// KRAZY_EMAIL_TEST_TO; GITHUB_TOKEN, GITHUB_REPOSITORY.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadDoors } from './doors.mjs';
@@ -127,11 +129,43 @@ async function ensureLive(slot) {
   log(`Site still without door ${slot.n}; sending anyway.`);
 }
 
-async function send(to, mail) {
+/**
+ * EmailJS (emailjs.com): sends from the Gmail box connected there, by template. Two templates,
+ * each with its recipient fixed inside EmailJS: "her" for the nightly mail, "test" for Naor.
+ * Their ids are not secret (ops/emailjs.json); the recipients never appear in this public repo.
+ */
+function emailjsConfig() {
+  if (!existsSync('ops/emailjs.json')) return undefined;
+  const c = JSON.parse(readFileSync('ops/emailjs.json', 'utf8'));
+  return c.serviceId && c.publicKey && c.templateHer && c.templateTest ? c : undefined;
+}
+
+async function sendEmailJs(c, who, mail) {
+  const body = {
+    service_id: c.serviceId,
+    template_id: who === 'test' ? c.templateTest : c.templateHer,
+    user_id: c.publicKey,
+    template_params: { subject: mail.subject, html: mail.html, plain: mail.plain },
+    ...(process.env.EMAILJS_PRIVATE_KEY ? { accessToken: process.env.EMAILJS_PRIVATE_KEY } : {}),
+  };
+  const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`EmailJS answered ${res.status}: ${text}`);
+  log(`Sent "${mail.subject}" through EmailJS (${who}): ${text}`);
+  return { emailjs: text };
+}
+
+async function send(to, mail, who = 'her') {
   if (process.env.DRY_RUN) {
     writeFileSync('mail-preview.html', mail.html);
-    return log(`DRY RUN to ${to}: "${mail.subject}"\n${mail.plain}`);
+    return log(`DRY RUN to ${who}: "${mail.subject}"\n${mail.plain}`);
   }
+  const ejs = emailjsConfig();
+  if (ejs) return sendEmailJs(ejs, who, mail);
   const { GMAIL_USER: user, GMAIL_APP_PASSWORD: pass } = process.env;
   if (!user || !pass) throw new Error('GMAIL_USER and GMAIL_APP_PASSWORD must be set as repository secrets.');
   const { default: nodemailer } = await import('nodemailer');
@@ -155,12 +189,12 @@ async function nightly() {
       continue;
     }
     const to = process.env.KRAZY_EMAIL_TO?.trim();
-    if (!to && !process.env.DRY_RUN) throw new Error('KRAZY_EMAIL_TO is not set (repository secret).');
+    if (!to && !emailjsConfig() && !process.env.DRY_RUN) throw new Error('No EmailJS config (ops/emailjs.json) and no KRAZY_EMAIL_TO secret.');
     await ensureLive(slot);
     const wait = slot.at - Date.now();
     if (wait > 0) log(`${slot.date}: waiting ${Math.round(wait / 1000)}s for ${new Date(slot.at).toISOString()}`);
     await sleep(wait);
-    const result = await send(to ?? 'her@example.com', compose(slot, text));
+    const result = await send(to ?? 'her', compose(slot, text), 'her');
     if (!process.env.DRY_RUN) {
       mkdirSync('sent', { recursive: true });
       writeFileSync(sentPath(slot.date), JSON.stringify({ sentAt: new Date().toISOString(), ...result }, null, 2) + '\n');
@@ -182,11 +216,11 @@ async function test() {
   if (!slot) throw new Error('TEST_DOOR must be 1 to 15');
   const text = process.env.TEST_TEXT?.trim() || approvedText(slot.date) || (slot.door ? `חלון ${slot.n} מתוך 14 נפתח. עוד קצת…` : 'מזל טוב! המתנה שלך מחכה לך');
   const to = process.env.KRAZY_EMAIL_TEST_TO?.trim();
-  if (!to && !process.env.DRY_RUN) throw new Error('KRAZY_EMAIL_TEST_TO is not set (repository secret): the test goes only to you.');
+  if (!to && !emailjsConfig() && !process.env.DRY_RUN) throw new Error('No EmailJS config and no KRAZY_EMAIL_TEST_TO secret: the test goes only to you.');
   const at = testTime(process.env.TEST_AT);
   log(`TEST: door ${slot.n} at ${new Date(at).toISOString()}`);
   await sleep(at - Date.now());
-  await send(to ?? 'naor@example.com', compose(slot, text));
+  await send(to ?? 'naor', compose(slot, text), 'test');
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
