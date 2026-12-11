@@ -7,6 +7,7 @@
 // - at 23:00 it finds tonight's door (published by the build after 22:00),
 // - at 00:00 it finds the next date, still unpublished and empty, except on 26.12, whose gift
 //   message is published together with the last door.
+// sms/test.json always holds a sample message, for trying the shortcut on his own number.
 //
 // Usage: node ops/texts.mjs <dist dir> <doors until, YYYY-MM-DD>
 
@@ -35,6 +36,7 @@ export function texts(until, read) {
   return nights().map((n) => {
     const published = (n.publishWith ?? n.date) <= until;
     const text = published ? read(n.date) : undefined;
+    // No "text" key on a night with nothing to send: the shortcut sends only when it finds one.
     return { date: n.date, body: text ? { send: true, text: `${text}\n${n.link}` } : { send: false } };
   });
 }
@@ -47,4 +49,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     writeFileSync(`${dist}/sms/${t.date}.json`, JSON.stringify(t.body));
     console.log(t.date, t.body.send ? 'send' : '-');
   }
+  // For trying the shortcut on his own number: always a message, linking to the first door.
+  writeFileSync(`${dist}/sms/test.json`, JSON.stringify({ send: true, text: `ככה תיראה ההודעה של הערב 💌\n${nights()[0].link}` }));
 }
