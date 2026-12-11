@@ -6,3 +6,4 @@ dist
 content/personal/
 .env*
 dist-preview
+krazy/

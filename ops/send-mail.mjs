@@ -19,22 +19,18 @@
 // GITHUB_REPOSITORY.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { loadDoors } from './doors.mjs';
 
 export const SITE = 'https://naorlevy27.github.io/krazy-surprize/';
 export const KRAZY = 'https://naorlevy27.github.io/Krazy/';
-const FIRST = Date.UTC(2026, 11, 12);
 const DAY = 86_400_000;
 const EARLY = 25 * 60_000;
 const LATE = 4 * 3_600_000;
 const BIRTHDAY = Date.parse('2026-12-26T00:00:00+02:00');
 
-/** Every slot: its night, when it goes out (ms) and where its button leads. */
-export function slots() {
-  const out = [];
-  for (let i = 0; i < 14; i++) {
-    const date = new Date(FIRST + i * DAY).toISOString().slice(0, 10);
-    out.push({ n: i + 1, date, at: Date.parse(`${date}T23:00:00+02:00`), link: `${SITE}#/c/${i + 1}`, door: true });
-  }
+/** Every slot: its night, when it goes out (ms, when its door opens) and where its button leads. */
+export function slots(doors = loadDoors()) {
+  const out = doors.map((d) => ({ n: d.n, date: d.date, at: d.at, link: `${SITE}#/c/${d.n}`, door: true }));
   out.push({ n: 15, date: '2026-12-26', at: BIRTHDAY, link: KRAZY, door: false });
   return out;
 }
@@ -46,10 +42,10 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 
 /** Nights left after this slot's door, for the line under the button. */
 function left(slot) {
-  const nights = Math.round((BIRTHDAY - slot.at) / DAY);
+  const nights = Math.ceil((BIRTHDAY - slot.at) / DAY);
   if (!slot.door) return '';
-  if (nights <= 0) return 'החלון האחרון. בחצות, המתנה.';
-  if (nights === 1) return 'מחר כבר 26.12';
+  if (nights <= 1) return 'החלון האחרון. בחצות, המתנה.';
+  if (nights === 2) return 'מחר החלון האחרון';
   return `עוד ${nights} לילות עד 26.12`;
 }
 

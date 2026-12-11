@@ -9,6 +9,10 @@ on:
     - cron: '40 20 12-25 12 *'
     - cron: '15 21 12-25 12 *'
     - cron: '45 21 12-25 12 *'
+    # The first door, 10:00 on 12.12: 09:40 waits for it; 10:15 and 10:45 backups.
+    - cron: '40 7 12 12 *'
+    - cron: '15 8 12 12 *'
+    - cron: '45 8 12 12 *'
     # The gift: 23:40 on the 25th waits for midnight; 00:15 backup.
     - cron: '40 21 25 12 *'
     - cron: '15 22 25 12 *'
@@ -41,6 +45,13 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: NaorLevy27/Krazy
+          ref: surprize
+          path: krazy
+          sparse-checkout: apps/web/src/countdown/doors.json
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -56,6 +67,7 @@ jobs:
           KRAZY_EMAIL_TO: ${{ secrets.KRAZY_EMAIL_TO }}
           KRAZY_EMAIL_TEST_TO: ${{ secrets.KRAZY_EMAIL_TEST_TO }}
           GITHUB_TOKEN: ${{ github.token }}
+          DOORS_JSON: krazy/apps/web/src/countdown/doors.json
         run: |
           git pull --ff-only origin main
           node ops/send-mail.mjs
