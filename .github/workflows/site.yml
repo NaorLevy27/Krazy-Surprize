@@ -1,0 +1,74 @@
+# Builds the countdown site from Krazy (tag "surprize") and publishes it to GitHub Pages.
+# Runs on every push here (an approved message), and each evening from 12.12 to 25.12 so the
+# night's door and text are on the site before 23:00. A build after 22:00 Israel time carries
+# that night's door; an earlier one stops at the night before.
+name: Site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 22:05, 22:30 and 22:50 Israel (UTC+2): three chances, in case GitHub runs one late.
+    - cron: '5 20 12-25 12 *'
+    - cron: '30 20 12-25 12 *'
+    - cron: '50 20 12-25 12 *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: surprize
+      - uses: actions/checkout@v4
+        with:
+          repository: NaorLevy27/Krazy
+          ref: surprize
+          path: krazy
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: krazy/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: krazy/pnpm-lock.yaml
+      - name: Which nights are published
+        run: |
+          if [ "$(TZ=Asia/Jerusalem date +%H)" -ge 22 ]; then
+            echo "UNTIL=$(TZ=Asia/Jerusalem date +%F)" >> "$GITHUB_ENV"
+          else
+            echo "UNTIL=$(TZ=Asia/Jerusalem date -d yesterday +%F)" >> "$GITHUB_ENV"
+          fi
+      - name: Build
+        run: |
+          echo "Doors until $UNTIL"
+          cp surprize/messages/*.json krazy/apps/web/src/countdown/sms/ 2>/dev/null || true
+          cd krazy
+          pnpm install --frozen-lockfile
+          VITE_COUNTDOWN_ONLY=1 VITE_DOORS_UNTIL=$UNTIL pnpm --filter web build
+      - name: Texts for the shortcut
+        working-directory: surprize
+        run: node ops/texts.mjs ../krazy/apps/web/dist "$UNTIL"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: krazy/apps/web/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
