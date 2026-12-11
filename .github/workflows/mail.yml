@@ -1,0 +1,71 @@
+# The night's e-mail to her: at 23:00 Israel time with the approved text and a button to the
+# night's door; at midnight on 26.12, the gift. See ops/send-mail.mjs.
+# "Run workflow" by hand sends a test mail to Naor only.
+name: Mail
+
+on:
+  schedule:
+    # 22:40 Israel (UTC+2): the run waits for 23:00. 23:15 and 23:45 are backups.
+    - cron: '40 20 12-25 12 *'
+    - cron: '15 21 12-25 12 *'
+    - cron: '45 21 12-25 12 *'
+    # The gift: 23:40 on the 25th waits for midnight; 00:15 backup.
+    - cron: '40 21 25 12 *'
+    - cron: '15 22 25 12 *'
+  push:
+    branches: [main]
+    paths: ['messages/**']
+  workflow_dispatch:
+    inputs:
+      door:
+        description: 'Door to try, 1–14 (15 = the gift)'
+        default: '1'
+      at:
+        description: 'Israel time to send it today, e.g. 23:30 (empty = now)'
+        default: ''
+      text:
+        description: 'Text to try (empty = the approved one, or a sample)'
+        default: ''
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: mail-${{ github.event_name == 'workflow_dispatch' && 'test' || 'night' }}
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund nodemailer@6
+      - name: Send
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && 'test' || 'night' }}
+          TEST_DOOR: ${{ inputs.door }}
+          TEST_AT: ${{ inputs.at }}
+          TEST_TEXT: ${{ inputs.text }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          KRAZY_EMAIL_TO: ${{ secrets.KRAZY_EMAIL_TO }}
+          KRAZY_EMAIL_TEST_TO: ${{ secrets.KRAZY_EMAIL_TEST_TO }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git pull --ff-only origin main
+          node ops/send-mail.mjs
+      - name: Record what was sent
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          git config user.name "krazy-bot"
+          git config user.email "krazy-bot@users.noreply.github.com"
+          mkdir -p sent && git add sent
+          if ! git diff --cached --quiet; then
+            git commit -m "Mail sent"
+            for i in 1 2 3; do git pull --rebase origin main && git push origin main && break; sleep 5; done
+          fi
