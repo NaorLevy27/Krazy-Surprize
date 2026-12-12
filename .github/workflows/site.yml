@@ -53,9 +53,6 @@ jobs:
           cd krazy
           pnpm install --frozen-lockfile
           VITE_COUNTDOWN_ONLY=1 VITE_DOORS_UNTIL=$UNTIL pnpm --filter web build
-      - name: Texts for the shortcut
-        working-directory: surprize
-        run: node ops/texts.mjs ../krazy/apps/web/dist "$UNTIL"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: krazy/apps/web/dist
