@@ -1,7 +1,7 @@
-# The night's e-mail to her: at 23:00 Israel time with the approved text and a button to the
-# night's door; at midnight on 26.12, the gift. See ops/send-mail.mjs.
-# "Run workflow" by hand sends a test mail to Naor only.
-name: Mail
+# The night's SMS to her through TextBee: at the minute her door opens, a short line and the
+# link to the door (Naor's message waits on the site). See ops/send-sms.mjs.
+# "Run workflow" by hand sends a test SMS to Naor only.
+name: SMS
 
 on:
   schedule:
@@ -16,9 +16,6 @@ on:
     # The gift: 23:40 on the 25th waits for midnight; 00:15 backup.
     - cron: '40 21 25 12 *'
     - cron: '15 22 25 12 *'
-  push:
-    branches: [main]
-    paths: ['messages/**']
   workflow_dispatch:
     inputs:
       door:
@@ -27,16 +24,13 @@ on:
       at:
         description: 'Israel time to send it today, e.g. 23:30 (empty = now)'
         default: ''
-      text:
-        description: 'Text to try (empty = the approved one, or a sample)'
-        default: ''
 
 permissions:
   contents: write
   actions: write
 
 concurrency:
-  group: mail-${{ github.event_name == 'workflow_dispatch' && 'test' || 'night' }}
+  group: sms-${{ github.event_name == 'workflow_dispatch' && 'test' || 'night' }}
   cancel-in-progress: false
 
 jobs:
@@ -55,23 +49,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save --no-audit --no-fund nodemailer@6
       - name: Send
         env:
           MODE: ${{ github.event_name == 'workflow_dispatch' && 'test' || 'night' }}
           TEST_DOOR: ${{ inputs.door }}
           TEST_AT: ${{ inputs.at }}
-          TEST_TEXT: ${{ inputs.text }}
-          EMAILJS_PRIVATE_KEY: ${{ secrets.EMAILJS_PRIVATE_KEY }}
-          GMAIL_USER: ${{ secrets.GMAIL_USER }}
-          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          KRAZY_EMAIL_TO: ${{ secrets.KRAZY_EMAIL_TO }}
-          KRAZY_EMAIL_TEST_TO: ${{ secrets.KRAZY_EMAIL_TEST_TO }}
+          TEXTBEE_API_KEY: ${{ secrets.TEXTBEE_API_KEY }}
+          TEXTBEE_DEVICE_ID: ${{ secrets.TEXTBEE_DEVICE_ID }}
+          KRAZY_SMS_TO: ${{ secrets.KRAZY_SMS_TO }}
+          KRAZY_SMS_TEST_TO: ${{ secrets.KRAZY_SMS_TEST_TO }}
           GITHUB_TOKEN: ${{ github.token }}
           DOORS_JSON: krazy/apps/web/src/countdown/doors.json
         run: |
           git pull --ff-only origin main
-          node ops/send-mail.mjs
+          node ops/send-sms.mjs
       - name: Record what was sent
         if: github.event_name != 'workflow_dispatch'
         run: |
@@ -79,6 +70,6 @@ jobs:
           git config user.email "krazy-bot@users.noreply.github.com"
           mkdir -p sent && git add sent
           if ! git diff --cached --quiet; then
-            git commit -m "Mail sent"
+            git commit -m "SMS sent"
             for i in 1 2 3; do git pull --rebase origin main && git push origin main && break; sleep 5; done
           fi
