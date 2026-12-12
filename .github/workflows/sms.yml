@@ -5,14 +5,10 @@ name: SMS
 
 on:
   schedule:
-    # 22:40 Israel (UTC+2): the run waits for 23:00. 23:15 and 23:45 are backups.
-    - cron: '40 20 12-25 12 *'
-    - cron: '15 21 12-25 12 *'
-    - cron: '45 21 12-25 12 *'
-    # The first door, 10:00 on 12.12: 09:40 waits for it; 10:15 and 10:45 backups.
-    - cron: '40 7 12 12 *'
-    - cron: '15 8 12 12 *'
-    - cron: '45 8 12 12 *'
+    # 09:40 Israel (UTC+2): the run waits for the 10:00 door. 10:15 and 10:45 are backups.
+    - cron: '40 7 12-25 12 *'
+    - cron: '15 8 12-25 12 *'
+    - cron: '45 8 12-25 12 *'
     # The gift: 23:40 on the 25th waits for midnight; 00:15 backup.
     - cron: '40 21 25 12 *'
     - cron: '15 22 25 12 *'

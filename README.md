@@ -1,6 +1,6 @@
 # עוד קצת
 
-The countdown to 26.12: a calendar with one door a night, 12.12 to 25.12, each opening at 23:00
+The countdown to 26.12: a calendar with one door a day, 12.12 to 25.12, each opening at 10:00
 on a puzzle from Krazy, and Krazy itself at midnight on her birthday.
 
 Site: https://naorlevy27.github.io/Krazy-Surprize/
@@ -12,7 +12,7 @@ Site: https://naorlevy27.github.io/Krazy-Surprize/
   challenge, only once Naor approved it: `{ "text": "…", "approved": true }`.
 - Each night, when the door opens, an SMS goes to her through TextBee (`.github/workflows/sms.yml`,
   `ops/send-sms.mjs`): "🎁🤫" with the first door's link (12.12, 10:00), then
-  "מוכנה לאתגר היומי?" with the night's link at 23:00, and at midnight on 26.12 the link to Krazy.
+  "מוכנה לאתגר היומי?" with the day's link at 10:00, and at midnight on 26.12 the link to Krazy.
   `{ "skip": true }` in a night's file skips its SMS. "Run workflow" on SMS sends a test to Naor.
 - Secrets: `TEXTBEE_API_KEY`, `TEXTBEE_DEVICE_ID` (optional), `KRAZY_SMS_TO` (her number),
   `KRAZY_SMS_TEST_TO` (Naor's).

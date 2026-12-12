@@ -4,7 +4,7 @@
 // The SMS is always short, the same each night: a line and the link to the night's door.
 // Naor's message for the night is not in the SMS: it waits on the site, on the door's screen.
 //   door 1 (12.12, 10:00):        "🎁🤫" + link
-//   doors 2–14 (23:00):           "מוכנה לאתגר היומי?" + link
+//   doors 2–14 (10:00):           "מוכנה לאתגר היומי?" + link
 //   the gift (26.12, 00:00):      the text in messages/2026-12-26.json (or "🎂") + link to Krazy
 // A night is skipped only if messages/<date>.json says { "skip": true }.
 //
