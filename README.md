@@ -3,7 +3,7 @@
 The countdown to 26.12: a calendar with one door a night, 12.12 to 25.12, each opening at 23:00
 on a puzzle from Krazy, and Krazy itself at midnight on her birthday.
 
-Site: https://naorlevy27.github.io/krazy-surprize/
+Site: https://naorlevy27.github.io/Krazy-Surprize/
 
 - The site is built from Krazy (tag `surprize`) with only the countdown in it; each night's
   door and text reach the site only on that evening (see `.github/workflows/site.yml`).

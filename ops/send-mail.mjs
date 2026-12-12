@@ -23,7 +23,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadDoors } from './doors.mjs';
 
-export const SITE = 'https://naorlevy27.github.io/krazy-surprize/';
+export const SITE = 'https://naorlevy27.github.io/Krazy-Surprize/';
 export const KRAZY = 'https://naorlevy27.github.io/Krazy/';
 const DAY = 86_400_000;
 const EARLY = 25 * 60_000;

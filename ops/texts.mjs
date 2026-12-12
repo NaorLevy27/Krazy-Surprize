@@ -13,7 +13,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-export const SITE = 'https://naorlevy27.github.io/krazy-surprize/';
+export const SITE = 'https://naorlevy27.github.io/Krazy-Surprize/';
 export const KRAZY = 'https://naorlevy27.github.io/Krazy/';
 const FIRST = Date.UTC(2026, 11, 12);
 
