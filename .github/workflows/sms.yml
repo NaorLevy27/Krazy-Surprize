@@ -4,14 +4,7 @@
 name: SMS
 
 on:
-  schedule:
-    # 09:40 Israel (UTC+2): the run waits for the 10:00 door. 10:15 and 10:45 are backups.
-    - cron: '40 7 12-25 12 *'
-    - cron: '15 8 12-25 12 *'
-    - cron: '45 8 12-25 12 *'
-    # The gift: 23:40 on the 25th waits for midnight; 00:15 backup.
-    - cron: '40 21 25 12 *'
-    - cron: '15 22 25 12 *'
+  # Off: Naor sends the daily SMS from his phone at 10:00 (link: #/today). Kept for a manual test.
   workflow_dispatch:
     inputs:
       door:

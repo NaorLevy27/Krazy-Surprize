@@ -10,9 +10,8 @@ Site: https://naorlevy27.github.io/Krazy-Surprize/
 - `messages/intro.json`: the letter she reads the first time she opens the site.
 - `messages/<YYYY-MM-DD>.json`: the night's message, shown on the door's screen before its
   challenge, only once Naor approved it: `{ "text": "…", "approved": true }`.
-- Each night, when the door opens, an SMS goes to her through TextBee (`.github/workflows/sms.yml`,
-  `ops/send-sms.mjs`): "🎁🤫" with the first door's link (12.12, 10:00), then
-  "מוכנה לאתגר היומי?" with the day's link at 10:00, and at midnight on 26.12 the link to Krazy.
-  `{ "skip": true }` in a night's file skips its SMS. "Run workflow" on SMS sends a test to Naor.
+- At 10:00 Naor's phone texts her (a phone automation) with one link for every day:
+  https://naorlevy27.github.io/Krazy-Surprize/#/today — it opens the latest open door.
+  (`ops/send-sms.mjs` and the SMS workflow can send through TextBee instead; their schedule is off.)
 - Secrets: `TEXTBEE_API_KEY`, `TEXTBEE_DEVICE_ID` (optional), `KRAZY_SMS_TO` (her number),
   `KRAZY_SMS_TEST_TO` (Naor's).
