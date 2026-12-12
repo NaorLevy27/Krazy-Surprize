@@ -8,8 +8,9 @@ on:
   push:
     branches: [main]
   schedule:
-    # 09:05, 09:25 and 09:45 Israel (UTC+2), before the 10:00 door: three chances, in case
-    # GitHub runs one late.
+    # 08:50, 09:05, 09:25 and 09:45 Israel (UTC+2), before the 10:00 door: four chances, in
+    # case GitHub runs one late.
+    - cron: '50 6 12-25 12 *'
     - cron: '5 7 12-25 12 *'
     - cron: '25 7 12-25 12 *'
     - cron: '45 7 12-25 12 *'
