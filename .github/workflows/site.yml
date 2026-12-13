@@ -1,6 +1,6 @@
 # Builds the countdown site from Krazy (tag "surprize") and publishes it to GitHub Pages.
 # Runs on every push here (an approved message), and each morning from 12.12 to 25.12 so the
-# day's door and message are on the site before it opens at 10:00. A build carries a day's door
+# day's door and message are on the site before it opens at 08:00. A build carries a day's door
 # from 75 minutes before it opens (ops/doors.mjs).
 name: Site
 
@@ -8,12 +8,12 @@ on:
   push:
     branches: [main]
   schedule:
-    # 08:50, 09:05, 09:25 and 09:45 Israel (UTC+2), before the 10:00 door: four chances, in
+    # 06:50, 07:05, 07:25 and 07:45 Israel (UTC+2), before the 08:00 door: four chances, in
     # case GitHub runs one late.
-    - cron: '50 6 12-25 12 *'
-    - cron: '5 7 12-25 12 *'
-    - cron: '25 7 12-25 12 *'
-    - cron: '45 7 12-25 12 *'
+    - cron: '50 4 12-25 12 *'
+    - cron: '5 5 12-25 12 *'
+    - cron: '25 5 12-25 12 *'
+    - cron: '45 5 12-25 12 *'
   workflow_dispatch:
 
 permissions:
@@ -45,6 +45,8 @@ jobs:
           node-version: 22
           cache: pnpm
           cache-dependency-path: krazy/pnpm-lock.yaml
+      - name: Doors open at 08:00 (from 13.12; Krazy itself stays unchanged)
+        run: node -e "const f='krazy/apps/web/src/countdown/doors.json';const fs=require('fs');const d=JSON.parse(fs.readFileSync(f,'utf8'));fs.writeFileSync(f,JSON.stringify(d.map(x=>({...x,hour:8})),null,2))"
       - name: Which nights are published
         run: echo "UNTIL=$(node surprize/ops/doors.mjs krazy/apps/web/src/countdown/doors.json)" >> "$GITHUB_ENV"
       - name: Build

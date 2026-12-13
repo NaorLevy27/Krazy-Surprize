@@ -1,10 +1,10 @@
 // The door plan, read from Krazy's apps/web/src/countdown/doors.json (checked out by the
-// workflows): one door a day, 12.12–25.12, opening at 10:00 Israel time unless it sets its own
+// workflows): one door a day, 12.12–25.12, opening at 08:00 Israel time unless it sets its own
 // hour.
 
 import { readFileSync } from 'node:fs';
 
-export const DOOR_HOUR = 10;
+export const DOOR_HOUR = 8;
 
 export function loadDoors(path = process.env.DOORS_JSON ?? 'krazy/apps/web/src/countdown/doors.json') {
   const doors = JSON.parse(readFileSync(path, 'utf8'));
