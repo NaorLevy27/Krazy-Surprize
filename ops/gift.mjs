@@ -26,12 +26,20 @@ document.body.appendChild(a);});
 const KRAZY = 'https://naorlevy27.github.io/Krazy/';
 const GIFT = 'https://naorlevy27.github.io/Krazy-Surprize/gift/';
 
-// The site is a PWA: its service worker answers every page under /Krazy-Surprize/ with the cached
-// app, so /gift/ came up blank and the app's own "open Krazy" went straight to Krazy. This lets
-// /gift/ through to the network, and takes over at once instead of waiting for "refresh".
-const SW_PRELUDE = `self.addEventListener("install",function(){self.skipWaiting()});
-self.addEventListener("activate",function(e){e.waitUntil(self.clients.claim())});
-self.addEventListener("fetch",function(e){try{if(new URL(e.request.url).pathname.indexOf("/gift/")>=0){e.stopImmediatePropagation();e.respondWith(fetch(e.request));}}catch(x){}});
+// The site is a PWA: its service worker answered every page under /Krazy-Surprize/ with the app
+// it had cached, so /gift/ came up blank and the cached app's "open Krazy" went straight to Krazy.
+// From the birthday the site has no service worker: this one replaces it, clears what the old one
+// cached, removes itself and reloads the open pages, which then come fresh from the network. It
+// reloads only where there was a cache to clear, so a fresh visit never loops. A page the old app
+// had on the daily door (#/today, which it turns into #/c/14) reloads into the gift.
+const SW_OFF = `self.addEventListener("install",function(){self.skipWaiting()});
+self.addEventListener("activate",function(e){e.waitUntil((async function(){
+  var gift=self.registration.scope+"gift/";
+  var keys=[];try{keys=await caches.keys();for(var k of keys)await caches.delete(k);}catch(x){}
+  try{await self.registration.unregister();}catch(x){}
+  if(!keys.length)return;
+  try{var cs=await self.clients.matchAll({type:"window",includeUncontrolled:true});for(var c of cs){try{c.navigate(/#\\/(today|c\\/14)$/.test(c.url)?gift:c.url)}catch(x){}}}catch(x){}
+})())});
 `;
 
 /** Every text file of the build. */
@@ -71,12 +79,8 @@ export function addGift(src, dist) {
     if (s !== before) writeFileSync(f, s);
   }
 
-  // The service worker: a fresh revision for index.html (it changed), and the prelude.
-  const swPath = join(dist, 'sw.js');
-  let sw = readFileSync(swPath, 'utf8');
-  if (!/\{url:"index\.html",revision:"[^"]*"\}/.test(sw)) throw new Error('sw.js: no index.html entry');
-  sw = sw.replace(/(\{url:"index\.html",revision:")[^"]*("\})/, `$1gift-${stamp}$2`);
-  writeFileSync(swPath, SW_PRELUDE + sw);
+  // The service worker: off (see SW_OFF).
+  writeFileSync(join(dist, 'sw.js'), SW_OFF);
   return renames;
 }
 
