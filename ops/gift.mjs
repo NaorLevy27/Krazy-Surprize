@@ -1,5 +1,5 @@
-// The birthday door (26.12): gift/ is a page of its own, the door of 26.12 that opens at midnight
-// on Naor's greeting and then the link to Krazy. A site build carries it from 75 minutes before
+// The birthday surprise (26.12): gift/ is a page of its own, a surprise box that opens at midnight
+// on Naor's greeting (two pages) and then the link to Krazy. A site build carries it from 75 minutes before
 // midnight, like the other doors. From midnight the countdown site also keeps the greeting at
 // the top (a "🎂 26.12" tag that opens it), and its daily link (#/today) leads to it.
 //
