@@ -7,6 +7,9 @@ Site: https://naorlevy27.github.io/Krazy-Surprize/
 
 - The site is built from Krazy (tag `surprize`) with only the countdown in it; each night's
   door and text reach the site only on that evening (see `.github/workflows/site.yml`).
+- `gift/`: the door of 26.12, its own page (`/gift/`), locked until midnight: Naor's greeting, then
+  the link to Krazy. Builds carry it from 22:45 on 25.12 (`ops/gift.mjs`); from midnight the site
+  keeps a "🎂 26.12" tag at the top that reopens it, and `#/today` leads to it.
 - `messages/intro.json`: the letter she reads the first time she opens the site.
 - `messages/<YYYY-MM-DD>.json`: the night's message, shown on the door's screen before its
   challenge, only once Naor approved it: `{ "text": "…", "approved": true }`.

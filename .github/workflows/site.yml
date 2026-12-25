@@ -14,6 +14,10 @@ on:
     - cron: '5 5 12-25 12 *'
     - cron: '25 5 12-25 12 *'
     - cron: '45 5 12-25 12 *'
+    # The birthday door (26.12, 00:00): 23:00, 23:20 and 23:40 Israel on 25.12.
+    - cron: '0 21 25 12 *'
+    - cron: '20 21 25 12 *'
+    - cron: '40 21 25 12 *'
   workflow_dispatch:
 
 permissions:
@@ -56,6 +60,8 @@ jobs:
           cd krazy
           pnpm install --frozen-lockfile
           VITE_COUNTDOWN_ONLY=1 VITE_DOORS_UNTIL=$UNTIL pnpm --filter web build
+      - name: The birthday door (26.12, from 22:45 on 25.12)
+        run: node surprize/ops/gift.mjs surprize/gift krazy/apps/web/dist
       - uses: actions/upload-pages-artifact@v3
         with:
           path: krazy/apps/web/dist
